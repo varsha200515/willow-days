@@ -1,0 +1,1 @@
+export const nextLevel=(level:number,successes:number,misses:number)=>successes>=4?Math.min(10,level+1):misses>=3?Math.max(1,level-1):level;export const risk=(sessions:number,early:number,skips:number)=>Math.max(0,Math.min(100,Math.round(55-sessions*7+early*12+skips*5)));

@@ -6,7 +6,7 @@ export default function CardMatchGame({onEvent}:{onEvent:(s:string)=>void}){
  const [level,setLevel]=useState(1),[deck,setDeck]=useState(()=>makeDeck(4)),[open,setOpen]=useState<number[]>([]),[matched,setMatched]=useState<number[]>([]),[moves,setMoves]=useState(0),[done,setDone]=useState(false);
  const pairs=Math.min(4+Math.floor((level-1)/2)*2,10);
  const reset=(l=level)=>{setDeck(makeDeck(Math.min(4+Math.floor((l-1)/2)*2,10)));setOpen([]);setMatched([]);setMoves(0);setDone(false)};
- const tap=(i:number)=>{if(open.includes(i)||matched.includes(i)||open.length===2||done)return;const next=[...open,i];setOpen(next);if(next.length===2){setMoves(v=>v+1);if(deck[next[0]].pair===deck[next[1]].pair){setMatched(old=>{const m=[...old,...next];if(m.length===deck.length){setDone(true);onEvent(`sea card match level ${level} completed`)}return m});setOpen([]);onEvent(`matched ${deck[i].name}`)}else{window.setTimeout(()=>setOpen([]),1050)}}};
+ const tap=(i:number)=>{if(open.includes(i)||matched.includes(i)||open.length===2||done)return;const next=[...open,i];setOpen(next);if(next.length===2){setMoves(v=>v+1);if(deck[next[0]].pair===deck[next[1]].pair){setMatched(old=>{const m=[...old,...next];if(m.length===deck.length){setDone(true);onEvent(`sea card match level ${level} completed`)}return m});setOpen([]);onEvent(`correct matched ${deck[i].name}`)}else{onEvent('incorrect sea friend pair');window.setTimeout(()=>setOpen([]),1050)}}};
  const progress=matched.length/2;
  return <div className="match-wrap">
   <div className="game-level"><span>Memory cards · Level {level}</span><span>{progress} of {pairs} pairs found</span></div>

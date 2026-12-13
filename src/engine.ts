@@ -17,6 +17,6 @@ export function adherenceSignal(sessions:Session[],now=Date.now()){
  return {score,label:score>=60?'Needs a check-in':score>=30?'Keep an eye on routine':'Routine looks steady',daysSinceLast:days,recentSessions:recent.length,earlyExits:early,skips};
 }
 export const risk=(sessions:number,early:number,skips:number)=>Math.max(0,Math.min(100,Math.round(55-sessions*7+early*12+skips*5)));
-export function updateEngagement(current:{views:number;correct:number;misses:number;lastUsed:number}|undefined,correct:boolean){
+export function updateEngagement(current:{label?:string;views:number;correct:number;misses:number;lastUsed:number}|undefined,correct:boolean,label?:string){
  const v=current||{views:0,correct:0,misses:0,lastUsed:0};return {...v,...(label?{label}:{}),views:v.views+1,correct:v.correct+(correct?1:0),misses:v.misses+(correct?0:1),lastUsed:Date.now()};
 }

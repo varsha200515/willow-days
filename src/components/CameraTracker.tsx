@@ -23,8 +23,8 @@ export default function CameraTracker({onMove,onFallback,mode='arm'}:{onMove:(s:
    v.srcObject=stream;v.muted=true;v.playsInline=true;
    await new Promise<void>((resolve,reject)=>{if(v.readyState>=1){resolve();return}const timer=window.setTimeout(()=>reject(new Error('Camera took too long to start. Close other apps using the camera and retry.')),10000);v.onloadedmetadata=()=>{clearTimeout(timer);resolve()};v.onerror=()=>{clearTimeout(timer);reject(new Error('The browser could not display the camera preview.'))}});
    await v.play();if(!live)return;setCameraReady(true);setStatus('Camera connected. Loading movement recognition…');
-   let vision:Awaited<ReturnType<typeof FilesetResolver['forVisionTasks']>>|undefined,lastError:unknown;
-   for(const cdn of WASM_CDNS){try{vision=await FilesetResolver.forVisionTasks(cdn);break}catch(e){lastError=e;console.warn('MediaPipe WASM CDN failed:',cdn,e)}}
+   let vision:any;
+   for(const cdn of WASM_CDNS){try{vision=await FilesetResolver.forVisionTasks(cdn);break}catch(e){console.warn('MediaPipe WASM CDN failed:',cdn,e)}}
    if(!vision)throw new Error('Camera is on, but the movement-recognition files could not load. Check your internet connection or content blocker and retry.');
    try{pose=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:MODEL,delegate:'GPU'},runningMode:'VIDEO',numPoses:1})}
    catch(gpuError){console.warn('GPU delegate unavailable; retrying CPU:',gpuError);pose=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:MODEL,delegate:'CPU'},runningMode:'VIDEO',numPoses:1})}

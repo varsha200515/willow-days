@@ -24,9 +24,9 @@ export default function CameraTracker({onMove,onFallback,mode='arm'}:{onMove:(s:
    v.srcObject=stream;v.muted=true;v.playsInline=true;
    await new Promise<void>((resolve,reject)=>{if(v.readyState>=1){resolve();return}const timer=window.setTimeout(()=>reject(new Error('Camera took too long to start. Close other apps using the camera and retry.')),10000);v.onloadedmetadata=()=>{clearTimeout(timer);resolve()};v.onerror=()=>{clearTimeout(timer);reject(new Error('The browser could not display the camera preview.'))}});
    await v.play();if(!live)return;setCameraReady(true);setStatus('Camera connected. Loading movement recognition…');
-   let vision:any;
-   for(const cdn of WASM_CDNS){try{vision=await FilesetResolver.forVisionTasks(cdn);break}catch(e){console.warn('MediaPipe WASM CDN failed:',cdn,e)}}
-   if(!vision)throw new Error('Camera is on, but the movement-recognition files could not load. Check your internet connection or content blocker and retry.');
+   let vision:any;const wasmErrors:string[]=[];
+   for(const cdn of WASM_CDNS){try{vision=await FilesetResolver.forVisionTasks(cdn);break}catch(e){const detail=errorText(e);wasmErrors.push(cdn+': '+detail);console.warn('MediaPipe WASM CDN failed:',cdn,e)}}
+   if(!vision)throw new Error('Camera is on, but MediaPipe movement files could not load. '+wasmErrors.join(' | '));
    setStatus('Downloading the movement model…');
    const modelResponse=await fetch(MODEL,{mode:'cors',cache:'force-cache'});
    if(!modelResponse.ok)throw new Error('Movement model download failed (HTTP '+modelResponse.status+'). Check your internet connection or allow storage.googleapis.com.');

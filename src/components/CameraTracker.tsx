@@ -1,6 +1,6 @@
 import{useCallback,useEffect,useRef,useState}from'react';
 import{FilesetResolver,PoseLandmarker}from'@mediapipe/tasks-vision';
-type Mode='arm'|'clap'|'sway'|'march'|'wave'|'nose'|'pose-up'|'pose-left'|'hands-shoulders'|'row';
+type Mode='arm'|'clap'|'sway'|'march'|'wave'|'nose'|'pose-up'|'pose-left'|'hands-shoulders'|'row'|'choice';
 const WASM_CDNS=['https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35/wasm','https://unpkg.com/@mediapipe/tasks-vision@0.10.35/wasm'];
 const errorText=(value:unknown)=>{if(value instanceof Error){const name=value.name&&value.name!=='Error'?value.name+': ':'';return name+(value.message||'No error message was supplied')}if(typeof value==='string'&&value.trim())return value;if(value&&typeof value==='object'){try{const v=value as {message?:unknown;name?:unknown;code?:unknown;stack?:unknown};const parts=[typeof v.name==='string'?v.name:'',typeof v.code==='string'||typeof v.code==='number'?'code '+v.code:'',typeof v.message==='string'?v.message:'',typeof v.stack==='string'?v.stack.split('\\n')[0]:''].filter(Boolean);return parts.join(': ')||JSON.stringify(value)}catch{return String(value)}}return String(value??'Unknown MediaPipe error')};
 const MODEL='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
@@ -10,7 +10,7 @@ export default function CameraTracker({onMove,onFallback,mode='arm'}:{onMove:(s:
  const[status,setStatus]=useState('Preparing your camera…'),[attempt,setAttempt]=useState(0),[cameraReady,setCameraReady]=useState(false);
  const retry=useCallback(()=>setAttempt(v=>v+1),[]);
  useEffect(()=>{retryRef.current=retry},[retry]);
- useEffect(()=>{let live=true,raf=0,stream:MediaStream|undefined,pose:PoseLandmarker|undefined,last=0,rowPhase='forward';let history:{x:number;y:number;t:number}[]=[];
+ useEffect(()=>{let live=true,raf=0,stream:MediaStream|undefined,pose:PoseLandmarker|undefined,last=0,rowPhase='forward';let history:{x:number;y:number;t:number}[]=[];let choiceBaseline=0,choiceSamples=0,choiceReady=false,choiceArmed=true;
  const stop=()=>{if(raf)cancelAnimationFrame(raf);pose?.close();stream?.getTracks().forEach(t=>t.stop())};
  async function start(){
   setCameraReady(false);setStatus('Requesting camera access…');
@@ -49,6 +49,17 @@ export default function CameraTracker({onMove,onFallback,mode='arm'}:{onMove:(s:
     if(mode==='pose-up'&&vis(lw)&&vis(rw)&&vis(ls)&&vis(rs)&&vis(le)&&vis(re)&&vis(lh)&&vis(rh)&&lw.y<ls.y-.12&&rw.y<rs.y-.12&&angle(lh,ls,le)>=145&&angle(rh,rs,re)>=145&&angle(ls,le,lw)>=125&&angle(rs,re,rw)>=125)detected='Both arms raised';
     if(mode==='pose-left'&&vis(lw)&&vis(ls)&&vis(le)&&vis(lh)&&vis(rw)&&vis(rs)&&vis(re)&&vis(rh)){const leftOut=Math.abs(lw.y-ls.y)<.38&&Math.abs(lw.x-ls.x)>.13&&angle(lh,ls,le)>=45&&angle(lh,ls,le)<=145&&angle(ls,le,lw)>=105;const rightOut=Math.abs(rw.y-rs.y)<.38&&Math.abs(rw.x-rs.x)>.13&&angle(rh,rs,re)>=45&&angle(rh,rs,re)<=145&&angle(rs,re,rw)>=105;if(leftOut||rightOut)detected='Arm extended to the side'}
     if(mode==='hands-shoulders'&&vis(lw)&&vis(rw)&&vis(ls)&&vis(rs)&&Math.hypot(lw.x-ls.x,lw.y-ls.y)<.3&&Math.hypot(rw.x-rs.x,rw.y-rs.y)<.3)detected='Hands reached shoulders';
+    if(mode==='choice'&&vis(nose)&&vis(lh)&&vis(rh)){
+      const hipCenter=(lh.x+rh.x)/2;
+      const offset=nose.x-hipCenter;
+      if(!choiceReady){choiceBaseline=(choiceBaseline*choiceSamples+offset)/(choiceSamples+1);choiceSamples++;if(choiceSamples>=24)choiceReady=true}
+      else{
+       const delta=offset-choiceBaseline;
+       if(!choiceArmed&&Math.abs(delta)<.035)choiceArmed=true;
+       if(choiceArmed&&delta>.075){detected='Leaned left';choiceArmed=false}
+       else if(choiceArmed&&delta<-.075){detected='Leaned right';choiceArmed=false}
+      }
+    }
     if(mode==='row'&&vis(lw)&&vis(rw)&&vis(ls)&&vis(rs)){const forward=(Math.abs(lw.x-ls.x)+Math.abs(rw.x-rs.x))/2;history.push({x:forward,y:(lw.y+rw.y)/2,t:Date.now()});history=history.filter(h=>Date.now()-h.t<2600);if(history.length>=6){const a=history[0].x,b=history[history.length-1].x,span=Math.max(...history.map(h=>h.x))-Math.min(...history.map(h=>h.x));if(span>.09&&Math.abs(b-a)>.055){const direction=b>a?'forward':'back';if(rowPhase==='forward'&&direction==='back'){rowPhase='forward';detected='Completed rowing stroke';history=[]}else if(rowPhase==='forward'&&direction==='forward')rowPhase='back';else if(rowPhase==='back'&&direction==='back')rowPhase='forward'}}}
     if(detected&&cooldown){last=Date.now();if(mode!=='row')history=[];moveRef.current(detected)}
    }}catch(e){console.error('Pose frame processing failed:',e);if(live){setStatus('Movement tracking stopped: '+errorText(e));fallbackRef.current(errorText(e));live=false;return}}}raf=requestAnimationFrame(tick)};tick();

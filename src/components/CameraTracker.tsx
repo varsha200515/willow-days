@@ -1,7 +1,7 @@
 import{useCallback,useEffect,useRef,useState}from'react';
 import{FilesetResolver,PoseLandmarker}from'@mediapipe/tasks-vision';
 type Mode='arm'|'clap'|'sway'|'march'|'wave'|'nose'|'pose-up'|'pose-left'|'hands-shoulders'|'row';
-const WASM_CDNS=['https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22/wasm/','https://unpkg.com/@mediapipe/tasks-vision@0.10.22/wasm/'];
+const WASM_CDNS=['https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35/wasm/','https://unpkg.com/@mediapipe/tasks-vision@0.10.35/wasm/'];
 const errorText=(value:unknown)=>{if(value instanceof Error){const name=value.name&&value.name!=='Error'?value.name+': ':'';return name+(value.message||'No error message was supplied')}if(typeof value==='string'&&value.trim())return value;if(value&&typeof value==='object'){const v=value as {message?:unknown;name?:unknown;code?:unknown};const parts=[typeof v.name==='string'?v.name:'',typeof v.code==='string'||typeof v.code==='number'?'code '+v.code:'',typeof v.message==='string'?v.message:''].filter(Boolean);if(parts.length)return parts.join(': ')}return 'The browser or MediaPipe returned an error without details. Check the browser console for the underlying network or model-loading error.'};
 const MODEL='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
 export default function CameraTracker({onMove,onFallback,mode='arm'}:{onMove:(s:string)=>void;onFallback:(detail?:string)=>void;mode?:Mode}){
@@ -28,7 +28,7 @@ export default function CameraTracker({onMove,onFallback,mode='arm'}:{onMove:(s:
    for(const cdn of WASM_CDNS){try{vision=await FilesetResolver.forVisionTasks(cdn);break}catch(e){console.warn('MediaPipe WASM CDN failed:',cdn,e)}}
    if(!vision)throw new Error('Camera is on, but the movement-recognition files could not load. Check your internet connection or content blocker and retry.');
    try{pose=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:MODEL,delegate:'GPU'},runningMode:'VIDEO',numPoses:1})}
-   catch(gpuError){console.warn('GPU delegate unavailable; retrying CPU:',gpuError);try{pose=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:MODEL,delegate:'CPU'},runningMode:'VIDEO',numPoses:1})}catch(cpuError){throw new Error('MediaPipe could not initialise on GPU or CPU. '+errorText(cpuError))}}
+   catch(gpuError){console.warn('GPU delegate unavailable; retrying CPU:',gpuError);try{pose=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:MODEL,delegate:'CPU'},runningMode:'VIDEO',numPoses:1})}catch(cpuError){throw new Error('MediaPipe model setup failed. GPU: '+errorText(gpuError)+' | CPU: '+errorText(cpuError))}}
    if(!live)return;setStatus('Ready! Keep your upper body and hands in view.');
    const tick=()=>{if(!live)return;const el=video.current;if(el&&el.readyState>=2&&pose){try{const p=pose.detectForVideo(el,performance.now()).landmarks?.[0];if(p){
     const nose=p[0],ls=p[11],rs=p[12],le=p[13],re=p[14],lw=p[15],rw=p[16],lh=p[23],rh=p[24],lk=p[25],rk=p[26];

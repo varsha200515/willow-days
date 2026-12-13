@@ -1,34 +1,24 @@
-import {useState} from 'react';
-import type {CSSProperties} from 'react';
-import {RefreshCw,ArrowRight,CheckCircle2} from 'lucide-react';
-const pictures=[
- {name:'A peaceful lakeside',src:'/puzzles/lakeside.png'},
- {name:'A beautiful old town',src:'/puzzles/castle.png'},
- {name:'A starry evening',src:'/puzzles/starry-night.png'},
- {name:'The lavender garden',src:'/puzzles/lavender.svg'},
- {name:'A lighthouse by the sea',src:'/puzzles/lighthouse.svg'},
- {name:'A cottage in the meadow',src:'/puzzles/cottage.svg'},
- {name:'The mountain lake',src:'/puzzles/mountain-lake.svg'},
- {name:'A field of flowers',src:'/puzzles/flower-field.svg'},
- {name:'The autumn tree',src:'/puzzles/autumn-tree.svg'},
- {name:'The little birdhouse',src:'/puzzles/birdhouse.svg'},
+import{useState}from'react';import type{CSSProperties}from'react';import{RefreshCw,ArrowRight,CheckCircle2}from'lucide-react';
+const paintings=[
+{name:'Girl with a Pearl Earring',artist:'Johannes Vermeer',src:'https://commons.wikimedia.org/wiki/Special:FilePath/Meisje_met_de_parel.jpg'},
+{name:'Mona Lisa',artist:'Leonardo da Vinci',src:'https://commons.wikimedia.org/wiki/Special:FilePath/Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg'},
+{name:'The Starry Night',artist:'Vincent van Gogh',src:'https://commons.wikimedia.org/wiki/Special:FilePath/Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg'},
+{name:'Sunflowers',artist:'Vincent van Gogh',src:'https://commons.wikimedia.org/wiki/Special:FilePath/Vincent_van_Gogh_-_Sunflowers_-_VGM_F458.jpg'},
+{name:'The Great Wave off Kanagawa',artist:'Katsushika Hokusai',src:'https://commons.wikimedia.org/wiki/Special:FilePath/The_Great_Wave_off_Kanagawa.jpg'},
+{name:'Water Lilies',artist:'Claude Monet',src:'https://commons.wikimedia.org/wiki/Special:FilePath/Claude_Monet_-_Water_Lilies_-_1906,_Raleigh.jpg'},
+{name:'The Birth of Venus',artist:'Sandro Botticelli',src:'https://commons.wikimedia.org/wiki/Special:FilePath/Sandro_Botticelli_-_La_nascita_di_Venere_-_Google_Art_Project_-_edited.jpg'},
+{name:'The Scream',artist:'Edvard Munch',src:'https://commons.wikimedia.org/wiki/Special:FilePath/The_Scream.jpg'},
+{name:'American Gothic',artist:'Grant Wood',src:'https://commons.wikimedia.org/wiki/Special:FilePath/Grant_Wood_-_American_Gothic_-_Google_Art_Project.jpg'},
+{name:'The Kiss',artist:'Gustav Klimt',src:'https://commons.wikimedia.org/wiki/Special:FilePath/The_Kiss_-_Gustav_Klimt_-_Google_Cultural_Institute.jpg'},
+{name:'The Persistence of Memory',artist:'Salvador Dalí',src:'https://commons.wikimedia.org/wiki/Special:FilePath/The_Persistence_of_Memory.jpg'},
+{name:'The Creation of Adam',artist:'Michelangelo',src:'https://commons.wikimedia.org/wiki/Special:FilePath/Michelangelo_-_Creation_of_Adam.jpg'},
+{name:'The Arnolfini Portrait',artist:'Jan van Eyck',src:'https://commons.wikimedia.org/wiki/Special:FilePath/Van_Eyck_-_Arnolfini_Portrait.jpg'},
+{name:'A Sunday Afternoon on the Island of La Grande Jatte',artist:'Georges Seurat',src:'https://commons.wikimedia.org/wiki/Special:FilePath/Georges_Seurat_-_A_Sunday_on_La_Grande_Jatte.jpg'},
+{name:'The Night Watch',artist:'Rembrandt',src:'https://commons.wikimedia.org/wiki/Special:FilePath/The_Nightwatch_by_Rembrandt.jpg'}
 ];
-const levels=[[2,2],[2,3],[3,3],[3,4],[4,4],[4,5],[5,5],[5,6],[6,6],[6,7]];
-const shuffle=(n:number)=>{const a=Array.from({length:n},(_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-export default function JigsawGame({onEvent}:{onEvent:(s:string)=>void}){
- const [level,setLevel]=useState(1),[board,setBoard]=useState<(number|null)[]>(()=>Array(4).fill(null)),[tray,setTray]=useState(()=>shuffle(4)),[selected,setSelected]=useState<number|null>(null),[complete,setComplete]=useState(false);
- const [rows,cols]=levels[level-1],total=rows*cols,picture=pictures[level-1];
- const startLevel=(l:number)=>{const [r,c]=levels[l-1];setLevel(l);setBoard(Array(r*c).fill(null));setTray(shuffle(r*c));setSelected(null);setComplete(false)};
- const place=(tile:number,pos:number)=>{if(complete)return;const next=[...board];const oldPos=next.indexOf(tile);const displaced=next[pos];next[pos]=tile;if(oldPos>=0)next[oldPos]=displaced??null;setBoard(next);setTray(current=>{const t=current.filter(v=>v!==tile);if(displaced!==null&&displaced!==undefined&&!t.includes(displaced))t.push(displaced);return t});if(next.every((v,i)=>v===i)){setComplete(true);onEvent(`jigsaw level ${level} completed`)}setSelected(null)};
- const pieceStyle=(tile:number)=>({backgroundImage:`url(${picture.src})`,backgroundSize:`${cols*100}% ${rows*100}%`,backgroundPosition:`${cols===1?0:(tile%cols)/(cols-1)*100}% ${rows===1?0:Math.floor(tile/cols)/(rows-1)*100}%`} as CSSProperties);
- const restart=()=>{setBoard(Array(total).fill(null));setTray(shuffle(total));setSelected(null);setComplete(false)};
- return <div className="puzzle-wrap">
-  <div className="game-level"><span>Picture {level} of 10</span><span>{total} pieces</span></div>
-  <h2>{picture.name}</h2><p>Choose a piece, then place it in the picture. You can also drag pieces into an empty space.</p>
-  <div className="puzzle-board" style={{gridTemplateColumns:`repeat(${cols},1fr)`}}>
-   {board.map((tile,pos)=><button key={`${level}-slot-${pos}`} className={`puzzle-piece ${tile===pos?'in-place':''} ${selected===tile&&tile!==null?'selected':''} ${tile===null?'empty-piece':''}`} aria-label={`Place for piece ${pos+1}`} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();const value=Number(e.dataTransfer.getData('text/plain'));if(Number.isFinite(value))place(value,pos)}} onClick={()=>{if(selected!==null)place(selected,pos)}} style={tile===null?{}:pieceStyle(tile)}>{tile===null?<span>+</span>:null}</button>)}
-  </div>
-  {!complete&&<><p className="tray-label">Puzzle pieces</p><div className="piece-tray">{tray.map(tile=><button key={`${level}-tray-${tile}`} draggable onDragStart={e=>e.dataTransfer.setData('text/plain',String(tile))} onClick={()=>setSelected(tile===selected?null:tile)} className={`tray-piece ${selected===tile?'selected':''}`} style={pieceStyle(tile)} aria-label={`Select puzzle piece ${tile+1}`}/>)}</div><button className="link" onClick={restart}><RefreshCw size={17}/> Start this picture again</button></>}
-  {complete&&<div className="puzzle-complete"><CheckCircle2/><b>Beautifully done!</b><span>You brought the picture together.</span>{level<10?<button className="primary" onClick={()=>{startLevel(level+1);onEvent(`jigsaw started level ${level+1}`)}}>Next picture <ArrowRight/></button>:<button className="primary" onClick={()=>startLevel(1)}>Enjoy the puzzles again</button>}</div>}
- </div>
-}
+const levels=[[2,2],[2,3],[3,3],[3,3],[3,4],[3,4],[4,4],[4,4],[4,4],[4,4],[4,5],[4,5],[4,5],[5,5],[5,5]];
+const shuffle=(n:number)=>{const a=Array.from({length:n},(_,i)=>i);for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const edge=(r:number,c:number,axis:number)=>((r*31+c*17+axis*13)%2?1:-1);
+function pieceClip(tile:number,rows:number,cols:number){const r=Math.floor(tile/cols),c=tile%cols;const pts:string[]=[];const add=(x:number,y:number)=>pts.push(x+'% '+y+'%');const tab=(side:string,sign:number)=>{const out=sign>0?1:-1;if(side==='top'){add(0,0);add(35,0);add(40,0);add(43,-out*12);add(48,-out*19);add(53,-out*19);add(58,-out*12);add(61,0);add(100,0)}if(side==='right'){add(100,0);add(100,35);add(100,40);add(100+out*12,43);add(100+out*19,48);add(100+out*19,53);add(100+out*12,58);add(100,61);add(100,100)}if(side==='bottom'){add(100,100);add(65,100);add(60,100);add(57,100+out*12);add(52,100+out*19);add(47,100+out*19);add(42,100+out*12);add(39,100);add(0,100)}if(side==='left'){add(0,100);add(0,65);add(0,60);add(-out*12,57);add(-out*19,52);add(-out*19,47);add(-out*12,42);add(0,39);add(0,0)}};
+tab('top',r===0?0:edge(r-1,c,0));tab('right',c===cols-1?0:edge(r,c,1));tab('bottom',r===rows-1?0:-edge(r,c,0));tab('left',c===0?0:-edge(r,c-1,1));return 'polygon('+pts.join(',')+')'}
+export default function JigsawGame({onEvent}:{onEvent:(s:string)=>void}){const[level,setLevel]=useState(1),[board,setBoard]=useState<(number|null)[]>(()=>Array(4).fill(null)),[tray,setTray]=useState(()=>shuffle(4)),[selected,setSelected]=useState<number|null>(null),[complete,setComplete]=useState(false);const[rows,cols]=levels[level-1],total=rows*cols,picture=paintings[level-1];const startLevel=(l:number)=>{const[r,c]=levels[l-1];setLevel(l);setBoard(Array(r*c).fill(null));setTray(shuffle(r*c));setSelected(null);setComplete(false)};const place=(tile:number,pos:number)=>{if(complete)return;const next=[...board],old=next.indexOf(tile),displaced=next[pos];next[pos]=tile;if(old>=0)next[old]=displaced??null;setBoard(next);setTray(v=>{const a=v.filter(x=>x!==tile);if(displaced!==null&&displaced!==undefined&&!a.includes(displaced))a.push(displaced);return a});if(next.every((v,i)=>v===i)){setComplete(true);onEvent('jigsaw painting '+picture.name+' completed')}setSelected(null)};const cropStyle=(tile:number,shaped:boolean):CSSProperties=>({backgroundImage:'url("'+picture.src+'")',backgroundSize:cols*100+'% '+rows*100+'%',backgroundPosition:(cols===1?0:(tile%cols)/(cols-1)*100)+'% '+(rows===1?0:Math.floor(tile/cols)/(rows-1)*100)+'%',clipPath:shaped?pieceClip(tile,rows,cols):'none',backgroundColor:'transparent'});const style=(tile:number):CSSProperties=>cropStyle(tile,true);const restart=()=>{setBoard(Array(total).fill(null));setTray(shuffle(total));setSelected(null);setComplete(false)};return <div className="puzzle-wrap"><div className="game-level"><span>Painting {level} of 15</span><span>{total} interlocking pieces</span></div><h2>{picture.name}</h2><p>By {picture.artist}. Choose a piece, then place it in the matching space. Each piece has a jigsaw edge.</p><div className="puzzle-board" style={{gridTemplateColumns:'repeat('+cols+',1fr)',gap:0,backgroundColor:'#e7eee3'}}>{board.map((tile,pos)=><button key={level+'-'+pos} className={'puzzle-piece '+(tile!==null?'in-place':'empty-piece')} aria-label={'Piece space '+(pos+1)} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();const n=Number(e.dataTransfer.getData('text/plain'));if(Number.isFinite(n))place(n,pos)}} onClick={()=>selected!==null&&place(selected,pos)} style={tile===null?{backgroundImage:'none',backgroundColor:'#e8efe5',clipPath:pieceClip(pos,rows,cols)}:style(tile)}>{tile===null?'':null}</button>)}</div>{!complete&&<><p className="tray-label">Choose a piece, then choose where it belongs</p><div className="piece-tray">{tray.map(tile=><button key={level+'-tray-'+tile} draggable onDragStart={e=>e.dataTransfer.setData('text/plain',String(tile))} onClick={()=>setSelected(tile===selected?null:tile)} className={'tray-piece '+(selected===tile?'selected':'')} style={style(tile)} aria-label={'Select piece '+(tile+1)}/>)}</div><button className="link" onClick={restart}><RefreshCw size={17}/> Start this painting again</button></>}{complete&&<div className="puzzle-complete"><CheckCircle2/><b>Beautifully done!</b><span>You brought this famous painting together.</span>{level<15?<button className="primary" onClick={()=>{startLevel(level+1);onEvent('started painting puzzle '+(level+1))}}>Next painting <ArrowRight/></button>:<button className="primary" onClick={()=>startLevel(1)}>Enjoy the paintings again</button>}</div>}</div>}

@@ -1,0 +1,29 @@
+.movement-demo{width:min(350px,100%);margin:14px auto 10px;padding:12px 14px 10px;border:1px solid #e0e6d8;border-radius:22px;background:linear-gradient(145deg,#f4f0e2,#e7f0e6);box-shadow:0 8px 22px #405d4610;overflow:hidden}
+.movement-demo svg{display:block;width:100%;height:auto;max-height:235px}
+.movement-demo>span{display:block;text-align:center;padding-top:5px;color:#718174;font-size:12px;font-weight:700}
+.demo-arm-left,.demo-arm-right,.demo-forearm-left,.demo-forearm-right,.demo-torso,.demo-head,.demo-leg-left,.demo-leg-right{transform-box:view-box}
+.demo-arm-left{transform-origin:135px 88px}.demo-arm-right{transform-origin:185px 88px}
+.demo-forearm-left{transform-origin:112px 111px}.demo-forearm-right{transform-origin:208px 111px}
+.demo-torso{transform-origin:160px 125px}.demo-head{transform-origin:160px 57px}
+.demo-leg-left{transform-origin:143px 158px}.demo-leg-right{transform-origin:177px 158px}
+.demo-raise .demo-arm-left{animation:human-raise-left 3.6s ease-in-out infinite}.demo-raise .demo-arm-right{animation:human-raise-right 3.6s ease-in-out infinite}
+.demo-side .demo-arm-left{animation:human-side-left 3.6s ease-in-out infinite}.demo-side .demo-arm-right{animation:human-side-right 3.6s ease-in-out infinite}
+.demo-shoulders .demo-arm-left{animation:human-shoulder-left 3.6s ease-in-out infinite}.demo-shoulders .demo-arm-right{animation:human-shoulder-right 3.6s ease-in-out infinite}
+.demo-row .demo-arm-left{animation:human-row-left 2.4s ease-in-out infinite}.demo-row .demo-arm-right{animation:human-row-right 2.4s ease-in-out infinite}
+.demo-wave .demo-arm-right{animation:human-wave-arm 3s ease-in-out infinite}.demo-wave .demo-forearm-right{animation:human-wave-forearm 3s ease-in-out infinite}
+.demo-nose .demo-arm-right{animation:human-nose-arm 3.2s ease-in-out infinite}.demo-nose .demo-forearm-right{animation:human-nose-forearm 3.2s ease-in-out infinite}
+.demo-clap .demo-arm-left{animation:human-clap-left 2.8s ease-in-out infinite}.demo-clap .demo-arm-right{animation:human-clap-right 2.8s ease-in-out infinite}
+.demo-clap .demo-forearm-left{animation:human-clap-forearm-left 2.8s ease-in-out infinite}.demo-clap .demo-forearm-right{animation:human-clap-forearm-right 2.8s ease-in-out infinite}
+.demo-sway .demo-torso{animation:human-sway 3.2s ease-in-out infinite}.demo-sway .demo-head{animation:human-head-sway 3.2s ease-in-out infinite}
+.demo-march .demo-leg-left{animation:human-march-left 1.7s ease-in-out infinite}.demo-march .demo-leg-right{animation:human-march-right 1.7s ease-in-out infinite}
+@keyframes human-raise-left{0%,18%,100%{transform:rotate(0)}42%,72%{transform:rotate(105deg)}}@keyframes human-raise-right{0%,18%,100%{transform:rotate(0)}42%,72%{transform:rotate(-105deg)}}
+@keyframes human-side-left{0%,18%,100%{transform:rotate(0)}42%,72%{transform:rotate(48deg)}}@keyframes human-side-right{0%,18%,100%{transform:rotate(0)}42%,72%{transform:rotate(-48deg)}}
+@keyframes human-shoulder-left{0%,18%,100%{transform:rotate(0)}42%,72%{transform:rotate(28deg)}}@keyframes human-shoulder-right{0%,18%,100%{transform:rotate(0)}42%,72%{transform:rotate(-28deg)}}
+@keyframes human-row-left{0%,100%{transform:rotate(-24deg)}50%{transform:rotate(15deg)}}@keyframes human-row-right{0%,100%{transform:rotate(24deg)}50%{transform:rotate(-15deg)}}
+@keyframes human-wave-arm{0%,18%,100%{transform:rotate(0)}42%,72%{transform:rotate(-105deg)}}@keyframes human-wave-forearm{0%,18%,100%{transform:rotate(0)}42%,72%{transform:rotate(62deg)}}
+@keyframes human-nose-arm{0%,18%,100%{transform:rotate(0)}42%,72%{transform:rotate(-62deg)}}@keyframes human-nose-forearm{0%,18%,100%{transform:rotate(0)}42%,72%{transform:rotate(112deg)}}
+@keyframes human-clap-left{0%,18%,100%{transform:rotate(0)}42%,72%{transform:rotate(42deg)}}@keyframes human-clap-right{0%,18%,100%{transform:rotate(0)}42%,72%{transform:rotate(-42deg)}}
+@keyframes human-clap-forearm-left{0%,18%,100%{transform:rotate(0)}42%,72%{transform:rotate(-66deg)}}@keyframes human-clap-forearm-right{0%,18%,100%{transform:rotate(0)}42%,72%{transform:rotate(66deg)}}
+@keyframes human-sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}@keyframes human-head-sway{0%,100%{transform:rotate(2deg)}50%{transform:rotate(-2deg)}}
+@keyframes human-march-left{0%,100%{transform:rotate(0)}50%{transform:rotate(-16deg)}}@keyframes human-march-right{0%,100%{transform:rotate(0)}50%{transform:rotate(16deg)}}
+@media(prefers-reduced-motion:reduce){.movement-demo *{animation:none!important}}

@@ -103,3 +103,20 @@
 .move-choice-person{font-size:42px;filter:drop-shadow(0 4px 2px #405d4622)}
 .move-hint{max-width:620px;margin:12px auto;color:#758477;font-size:14px;line-height:1.55;text-align:center}
 @media(max-width:540px){.move-choice-arena{grid-template-columns:1fr 34px 1fr;gap:5px}.move-choice{min-height:118px;padding:10px 5px;border-radius:16px}.move-choice-person{font-size:28px}.move-choice b{font-size:16px}}
+
+
+/* Persistent Spotify playlist controls */
+.background-music{position:fixed;right:16px;bottom:14px;z-index:1000;width:min(340px,calc(100vw - 24px));background:#fffdf8;border:1px solid #dce7d8;border-radius:16px;box-shadow:0 8px 28px #243b2b24;padding:10px;color:#45634b}
+.background-music-head{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800}
+.background-music-head span{flex:1}
+.background-music button,.background-music-edit button{border:1px solid #d4e1d2;background:#edf4e9;color:#456b4e;border-radius:10px;padding:8px 10px;font-weight:700;cursor:pointer}
+.background-music .music-settings{padding:7px 10px}
+.background-music-player{margin-top:8px}
+.background-music-player iframe{display:block;border:0;border-radius:12px}
+.background-music-player small{display:block;color:#7b897d;font-size:11px;line-height:1.4;margin-top:5px}
+.background-music-edit{padding-top:10px}
+.background-music-edit label{display:block;font-size:12px;font-weight:700}
+.background-music-edit input{display:block;width:100%;box-sizing:border-box;margin:6px 0 8px;padding:10px;border:1px solid #dce5d9;border-radius:10px;background:white}
+.background-music-edit div{display:flex;gap:8px}
+.background-music button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:560px){.background-music{right:8px;bottom:8px;width:min(320px,calc(100vw - 16px))}}

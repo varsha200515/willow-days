@@ -45,7 +45,7 @@ export default function CameraTracker({onMove,onFallback,mode='arm'}:{onMove:(s:
     if(mode==='row'&&vis(lw)&&vis(rw)&&vis(ls)&&vis(rs)){const forward=(Math.abs(lw.x-ls.x)+Math.abs(rw.x-rs.x))/2;history.push({x:forward,y:(lw.y+rw.y)/2,t:Date.now()});history=history.filter(h=>Date.now()-h.t<2600);if(history.length>=6){const a=history[0].x,b=history[history.length-1].x,span=Math.max(...history.map(h=>h.x))-Math.min(...history.map(h=>h.x));if(span>.09&&Math.abs(b-a)>.055){const direction=b>a?'forward':'back';if(rowPhase==='forward'&&direction==='back'){rowPhase='forward';detected='Completed rowing stroke';history=[]}else if(rowPhase==='forward'&&direction==='forward')rowPhase='back';else if(rowPhase==='back'&&direction==='back')rowPhase='forward'}}}
     if(detected&&cooldown){last=Date.now();if(mode!=='row')history=[];moveRef.current(detected)}
    }}catch(e){console.warn('Pose frame skipped:',e)}}raf=requestAnimationFrame(tick)};tick();
-  }catch(e){console.error('Willow Days camera setup failed:',e);if(live){setCameraReady(false);setStatus(e instanceof Error?e.message:'Camera could not start. Check browser permissions and try again.');fallbackRef.current()}}
+  }catch(e){console.error('Willow Days camera setup failed:',e);if(live){setCameraReady(Boolean(stream));const detail=e instanceof Error?e.message:'An unknown camera or movement-tracking error occurred.';setStatus(stream?'Camera connected, but movement tracking failed: '+detail:detail);fallbackRef.current(detail)}}
  }
  start();return()=>{live=false;stop()};
  },[mode,attempt]);

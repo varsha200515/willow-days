@@ -53,7 +53,7 @@ export default function CameraTracker({onMove,onFallback,mode='arm'}:{onMove:(s:
         let candidate='';
         const raised=(w:Point,e:Point,s:Point,wi:number,ei:number)=>ok(wi)&&w.y<s.y+shoulders*.22||ok(ei)&&e.y<s.y-shoulders*.12;
         if(mode==='arm'&&ok(11)&&ok(12)&&(raised(lw,le,ls,15,13)||raised(rw,re,rs,16,14)))candidate='Arm raised';
-        if(mode==='pose-up'&&ok(11)&&ok(12)&&(raised(lw,le,ls,15,13)||raised(rw,re,rs,16,14)))candidate='Both arms raised';
+        if(mode==='pose-up'&&ok(11)&&ok(12)){const leftSeen=ok(15)||ok(13),rightSeen=ok(16)||ok(14),leftUp=raised(lw,le,ls,15,13),rightUp=raised(rw,re,rs,16,14);if(leftSeen&&rightSeen?leftUp&&rightUp:leftUp||rightUp)candidate='Both arms raised';}
         if(mode==='pose-left'&&ok(11)&&ok(12)){
          const left=ok(15)&&Math.abs(lw.x-ls.x)>shoulders*.72&&Math.abs(lw.y-ls.y)<shoulders*1.65;
          const right=ok(16)&&Math.abs(rw.x-rs.x)>shoulders*.72&&Math.abs(rw.y-rs.y)<shoulders*1.65;
@@ -94,7 +94,7 @@ export default function CameraTracker({onMove,onFallback,mode='arm'}:{onMove:(s:
          if(candidate!==lastCandidate){lastCandidate=candidate;heldSince=at}
          lastSeen=at;
          const hold=mode==='wave'||mode==='sway'?260:mode==='row'?120:180;
-         if(at-heldSince>=hold&&at-lastEmit>700){lastEmit=at;moveRef.current(candidate);if(mode!=='row'&&mode!=='wave'&&mode!=='sway')lastCandidate='';}
+         if(at-heldSince>=hold&&at-lastEmit>700){lastEmit=at;moveRef.current(candidate);}
         }else if(at-lastSeen>380){lastCandidate='';heldSince=0;if(mode==='choice')rowReady=true}
        }
       }

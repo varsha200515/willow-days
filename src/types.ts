@@ -1,4 +1,4 @@
-export type Game='mirror'|'rowboat'|'jigsaw'|'cards'|'wordsearch'|'memorybox'|'dance'|'simon'|'photomatch'|'dualtask';
+export type Game='mirror'|'rowboat'|'jigsaw'|'cards'|'wordsearch'|'memorybox'|'dance'|'simon'|'photomatch'|'dualtask'|'places';
 export type Mood='😊'|'🙂'|'😐'|'🙁'|'😔';
 export type Profile={name:string;pin:string;stage:string;voice:boolean;camera:boolean;language:string};
 export type ActivityEvent={id:string;at:number;game:Game;kind:'correct'|'miss'|'retry'|'hesitation'|'skip'|'complete'|'start'|'other';detail:string;responseMs?:number};
@@ -12,4 +12,4 @@ export type Data={profile:Profile;sessions:Session[];setup:boolean;analytics?:An
 export const emptyMetrics=():SessionMetrics=>({attempts:0,correct:0,misses:0,retries:0,hesitations:0,skips:0,responseMs:[]});
 export const emptyAnalytics=():Analytics=>({events:[],baselines:{},levels:{},engagement:{},places:[]});
 export const initial:Data={profile:{name:'Asha',pin:'',stage:'MCI',voice:true,camera:false,language:'English'},sessions:[],setup:false,analytics:emptyAnalytics()};
-export const names:Record<Game,string>={mirror:'Mirror Me',rowboat:'Row the Boat',jigsaw:'Jigsaw Puzzles',cards:'Sea Friends Matching',wordsearch:'Word Garden',memorybox:'Memory Box',dance:'Seated Garden Dance',simon:'Simon Says – Gentle',photomatch:'Familiar Faces',dualtask:'Move & Remember'};
+export const names:Record<Game,string>={mirror:'Mirror Me',rowboat:'Row the Boat',jigsaw:'Jigsaw Puzzles',cards:'Sea Friends Matching',wordsearch:'Word Garden',memorybox:'Memory Box',dance:'Seated Garden Dance',simon:'Simon Says – Gentle',photomatch:'Familiar Faces',dualtask:'Move & Remember',places:'Familiar Places'};

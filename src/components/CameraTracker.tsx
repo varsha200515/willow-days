@@ -3,7 +3,7 @@ import{FilesetResolver,PoseLandmarker}from'@mediapipe/tasks-vision';
 type Mode='arm'|'clap'|'sway'|'march'|'wave'|'nose'|'pose-up'|'pose-left'|'hands-shoulders'|'row';
 const WASM_CDNS=['https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22/wasm/','https://unpkg.com/@mediapipe/tasks-vision@0.10.22/wasm/'];
 const MODEL='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
-export default function CameraTracker({onMove,onFallback,mode='arm'}:{onMove:(s:string)=>void;onFallback:()=>void;mode?:Mode}){
+export default function CameraTracker({onMove,onFallback,mode='arm'}:{onMove:(s:string)=>void;onFallback:(detail?:string)=>void;mode?:Mode}){
  const video=useRef<HTMLVideoElement>(null),moveRef=useRef(onMove),fallbackRef=useRef(onFallback),retryRef=useRef<()=>void>(()=>{});
  moveRef.current=onMove;fallbackRef.current=onFallback;
  const[status,setStatus]=useState('Preparing your camera…'),[attempt,setAttempt]=useState(0),[cameraReady,setCameraReady]=useState(false);

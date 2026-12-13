@@ -24,3 +24,48 @@
 
 /* Mirror Me looping movement demonstration */
 .mirror-demo{width:min(290px,100%);margin:10px auto 0;padding:12px 18px 8px;border-radius:18px;background:linear-gradient(180deg,#f2f7ee,#e6efe3);display:flex;flex-direction:column;align-items:center;gap:4px;overflow:hidden}.mirror-demo svg{width:170px;height:140px;overflow:visible}.mirror-demo .demo-head{fill:#e8bd91;stroke:#9b765d;stroke-width:2}.mirror-demo .demo-body,.mirror-demo .demo-arm path{fill:none;stroke:#557f68;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}.mirror-demo .demo-body{stroke-width:11}.mirror-demo .demo-arm{transform-box:view-box;transform-origin:90px 65px}.mirror-demo.pose-up .demo-left{animation:mirror-left-up 3.6s ease-in-out infinite}.mirror-demo.pose-up .demo-right{animation:mirror-right-up 3.6s ease-in-out infinite}.mirror-demo.pose-left .demo-left{animation:mirror-left-out 3.6s ease-in-out infinite}.mirror-demo.pose-left .demo-right{animation:mirror-right-rest 3.6s ease-in-out infinite}.mirror-demo.pose-shoulders .demo-left{animation:mirror-left-shoulder 3.6s ease-in-out infinite}.mirror-demo.pose-shoulders .demo-right{animation:mirror-right-shoulder 3.6s ease-in-out infinite}.mirror-demo small{font-size:12px;color:#718174;text-align:center}@keyframes mirror-left-up{0%,15%,100%{transform:rotate(0)}45%,80%{transform:rotate(112deg)}}@keyframes mirror-right-up{0%,15%,100%{transform:rotate(0)}45%,80%{transform:rotate(-112deg)}}@keyframes mirror-left-out{0%,15%,100%{transform:rotate(0)}45%,80%{transform:rotate(52deg)}}@keyframes mirror-right-rest{0%,100%{transform:rotate(0)}45%,80%{transform:rotate(-8deg)}}@keyframes mirror-left-shoulder{0%,15%,100%{transform:rotate(0)}45%,80%{transform:rotate(35deg)}}@keyframes mirror-right-shoulder{0%,15%,100%{transform:rotate(0)}45%,80%{transform:rotate(-35deg)}}@media(prefers-reduced-motion:reduce){.mirror-demo .demo-arm{animation:none!important}}
+
+/* Warm, illustrated movement demonstrations inspired by the supplied character artwork */
+.movement-demo{width:min(340px,100%);margin:14px auto 10px;padding:10px 14px 12px;border-radius:22px;background:linear-gradient(145deg,#f5efdf 0%,#e6eee5 100%);border:1px solid #e2e4d5;box-shadow:0 8px 22px #554b3510;overflow:hidden}
+.movement-demo svg{display:block;width:100%;height:auto;max-height:205px}
+.movement-demo>span{display:block;text-align:center;font-size:12px;font-weight:700;color:#718174;padding:2px 0 0}
+.movement-demo .demo-arm{transform-box:view-box;transform-origin:160px 66px}
+.demo-raise .demo-arm-left{animation:demo-raise-left 2.8s ease-in-out infinite}
+.demo-raise .demo-arm-right{animation:demo-raise-right 2.8s ease-in-out infinite}
+.demo-side .demo-arm-left{animation:demo-side-left 2.8s ease-in-out infinite}
+.demo-side .demo-arm-right{animation:demo-side-right 2.8s ease-in-out infinite}
+.demo-shoulders .demo-arm-left{animation:demo-shoulder-left 2.8s ease-in-out infinite}
+.demo-shoulders .demo-arm-right{animation:demo-shoulder-right 2.8s ease-in-out infinite}
+.demo-row .demo-arm-left{animation:demo-row-left 1.8s ease-in-out infinite}
+.demo-row .demo-arm-right{animation:demo-row-right 1.8s ease-in-out infinite}
+.demo-wave .demo-arm-right{animation:demo-wave 2s ease-in-out infinite}
+.demo-nose .demo-arm-right{animation:demo-nose 2.4s ease-in-out infinite}
+.demo-clap .demo-arm-left{animation:demo-clap-left 2s ease-in-out infinite}
+.demo-clap .demo-arm-right{animation:demo-clap-right 2s ease-in-out infinite}
+.demo-sway .demo-shirt{transform-box:fill-box;transform-origin:center;animation:demo-sway 2.4s ease-in-out infinite}
+.demo-march .demo-shirt{animation:demo-breathe 1.5s ease-in-out infinite}
+@keyframes demo-raise-left{0%,15%,100%{transform:rotate(0)}45%,75%{transform:rotate(-125deg)}}
+@keyframes demo-raise-right{0%,15%,100%{transform:rotate(0)}45%,75%{transform:rotate(125deg)}}
+@keyframes demo-side-left{0%,15%,100%{transform:rotate(0)}45%,75%{transform:rotate(-75deg)}}
+@keyframes demo-side-right{0%,15%,100%{transform:rotate(0)}45%,75%{transform:rotate(75deg)}}
+@keyframes demo-shoulder-left{0%,15%,100%{transform:rotate(0)}45%,75%{transform:rotate(-35deg)}}
+@keyframes demo-shoulder-right{0%,15%,100%{transform:rotate(0)}45%,75%{transform:rotate(35deg)}}
+@keyframes demo-row-left{0%,100%{transform:translate(-9px,0) rotate(-10deg)}50%{transform:translate(8px,5px) rotate(12deg)}}
+@keyframes demo-row-right{0%,100%{transform:translate(9px,0) rotate(10deg)}50%{transform:translate(-8px,5px) rotate(-12deg)}}
+@keyframes demo-wave{0%,20%,100%{transform:rotate(0)}50%,75%{transform:rotate(-115deg)}}
+@keyframes demo-nose{0%,20%,100%{transform:rotate(0)}50%,75%{transform:rotate(-95deg)}}
+@keyframes demo-clap-left{0%,20%,100%{transform:rotate(0)}50%,75%{transform:rotate(-48deg)}}
+@keyframes demo-clap-right{0%,20%,100%{transform:rotate(0)}50%,75%{transform:rotate(48deg)}}
+@keyframes demo-sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes demo-breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.movement-prompt{width:min(620px,100%);margin:0 auto 14px}
+.movement-prompt h2{font:500 29px Fraunces,serif;margin:8px}
+.movement-prompt>p{color:#758477;margin:6px 0}
+.movement-prompt>small{display:block;color:#758477;margin-top:7px}
+.movement-progress,.rowing-progress{height:9px;max-width:360px;margin:13px auto 4px;border-radius:20px;background:#e0e9dc;overflow:hidden}
+.movement-progress span,.rowing-progress span{display:block;height:100%;border-radius:20px;background:#709875;transition:width .35s ease}
+.rowboat-scene{width:min(600px,100%);padding:18px 12px}
+.rowboat-scene>span{font-size:60px;display:block}
+.rowboat-scene>b{font:500 27px Fraunces,serif}
+.rowboat-scene p{color:#718174}
+@media(prefers-reduced-motion:reduce){.movement-demo *{animation:none!important}}

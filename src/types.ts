@@ -6,7 +6,7 @@ export type SessionMetrics={attempts:number;correct:number;misses:number;retries
 export type Session={id:string;date:string;start:number;end:number;before:Mood;after?:Mood;games:Game[];early?:boolean;events:string[];metrics?:SessionMetrics};
 export type Baseline={sessions:number;accuracy:number;responseMs:number;hesitationRate:number;calibratedAt:string};
 export type PlaceMemory={id:string;name:string;note:string;image?:string};
-export type Engagement={views:number;correct:number;misses:number;lastUsed:number};
+export type Engagement={label?:string;views:number;correct:number;misses:number;lastUsed:number};
 export type Analytics={events:ActivityEvent[];baselines:Partial<Record<Game,Baseline>>;levels:Partial<Record<Game,number>>;engagement:Record<string,Engagement>;places:PlaceMemory[]};
 export type Data={profile:Profile;sessions:Session[];setup:boolean;analytics?:Analytics};
 export const emptyMetrics=():SessionMetrics=>({attempts:0,correct:0,misses:0,retries:0,hesitations:0,skips:0,responseMs:[]});

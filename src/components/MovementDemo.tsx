@@ -5,7 +5,7 @@ export default function MovementDemo({mode,label}:{mode:DemoMode;label:string}){
   <svg viewBox="0 0 320 250" aria-hidden="true">
    <path d="M30 222H290" stroke="#c8d0bf" strokeWidth="3" strokeLinecap="round"/>
    <path className="demo-chair" d="M92 150v70m136-70v70M92 150h136M108 220h-22m126 0h22" fill="none" stroke="#a8b59f" strokeWidth="7" strokeLinecap="round"/>
-   <g className="demo-legs"><path d="M143 158q-2 30-12 48l-2 13" fill="none" stroke="#496d64" strokeWidth="17" strokeLinecap="round"/><path d="M177 158q2 30 12 48l2 13" fill="none" stroke="#496d64" strokeWidth="17" strokeLinecap="round"/><path d="M128 220h-19m82 0h19" stroke="#493f38" strokeWidth="10" strokeLinecap="round"/></g>
+   <g className="demo-leg-left"><path d="M143 158q-2 30-12 48l-2 13" fill="none" stroke="#496d64" strokeWidth="17" strokeLinecap="round"/><path d="M128 220h-19" stroke="#493f38" strokeWidth="10" strokeLinecap="round"/></g><g className="demo-leg-right"><path d="M177 158q2 30 12 48l2 13" fill="none" stroke="#496d64" strokeWidth="17" strokeLinecap="round"/><path d="M192 220h19" stroke="#493f38" strokeWidth="10" strokeLinecap="round"/></g>
    <g className="demo-torso"><path d="M135 79q25-12 50 0l12 79q-37 17-74 0z" fill="#b66b4b"/><path d="M141 153q19 9 38 0l7 13h-52z" fill="#d7a07a"/></g>
    <path d="M153 69v13m14-13v13" stroke="#e6b88d" strokeWidth="7" strokeLinecap="round"/>
    <g className="demo-arm-left"><path d="M135 88Q122 91 112 111" fill="none" stroke="#e8bd91" strokeWidth="15" strokeLinecap="round"/><g className="demo-forearm-left"><path d="M112 111L108 143" fill="none" stroke="#e8bd91" strokeWidth="13" strokeLinecap="round"/><path d="M108 143q-4 6-1 11m1-11q4 5 8 4" fill="none" stroke="#e8bd91" strokeWidth="5" strokeLinecap="round"/></g></g>

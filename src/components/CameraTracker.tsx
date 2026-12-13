@@ -82,13 +82,24 @@ export default function CameraTracker({onMove,onFallback,mode='arm'}:{onMove:(s:
          if(!baselineReady){baselineKnee=(baselineKnee*baselineSamples+offset)/(baselineSamples+1);baselineSamples++;if(baselineSamples>=24)baselineReady=true}
          else{const delta=offset-baselineKnee;if(Math.abs(delta)<.045)rowReady=true;if(rowReady&&Math.abs(delta)>.10)candidate=delta>0?'Leaned left':'Leaned right'}
         }
-        if(mode==='row'&&ok(15)&&ok(16)&&ok(11)&&ok(12)){
-         const reach=(dist(lw,ls)+dist(rw,rs))/(2*shoulders);
-         history.push({x:reach,t:at});history=history.filter(h=>at-h.t<2800);
-         if(history.length>=4){
-          const avg=history.reduce((sum,h)=>sum+h.x,0)/history.length;
-          if(rowPhase==='out'&&avg>.52){rowPhase='in';}
-          else if(rowPhase==='in'&&avg<.36){rowPhase='out';candidate='Completed rowing stroke';history=[]}
+        if(mode==='row'){
+         // Rowing is recognised from the elbow opening/closing cycle, not wrist distance
+         // from the shoulder (which changes very little when hands move toward the camera).
+         const armAngles:number[]=[];
+         const elbowAngle=(s:Point,e:Point,w:Point)=>{
+          const ax=s.x-e.x,ay=s.y-e.y,bx=w.x-e.x,by=w.y-e.y;
+          const denom=Math.hypot(ax,ay)*Math.hypot(bx,by);
+          if(denom<.0001)return 0;
+          return Math.acos(Math.max(-1,Math.min(1,(ax*bx+ay*by)/denom)))*180/Math.PI;
+         };
+         if(ok(11)&&ok(13)&&ok(15))armAngles.push(elbowAngle(ls,le,lw));
+         if(ok(12)&&ok(14)&&ok(16))armAngles.push(elbowAngle(rs,re,rw));
+         if(armAngles.length){
+          const extension=armAngles.reduce((sum,a)=>sum+a,0)/armAngles.length;
+          history.push({x:extension,t:at});history=history.filter(h=>at-h.t<900);
+          const smoothAngle=history.reduce((sum,h)=>sum+h.x,0)/history.length;
+          if(rowPhase==='out'&&smoothAngle>125){rowPhase='in';history=[];}
+          else if(rowPhase==='in'&&smoothAngle<112){rowPhase='out';candidate='Completed rowing stroke';history=[]}
          }
         }
         if(candidate){

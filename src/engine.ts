@@ -10,6 +10,7 @@ export function baselineFor(sessions:Session[],game:Game):Baseline|undefined{
  return {sessions:rows.length,accuracy:attempts?Math.round(correct/attempts*100):0,responseMs:times.length?Math.round(times.reduce((a,b)=>a+b,0)/times.length):0,hesitationRate:attempts?Math.round(hes/attempts*100):0,calibratedAt:new Date().toISOString()};
 }
 export function adherenceSignal(sessions:Session[],now=Date.now()){
+ if(!sessions.some(s=>s.end))return {score:0,label:'No session data yet',daysSinceLast:0,recentSessions:0,earlyExits:0,skips:0};
  const recent=sessions.filter(s=>s.end&&now-s.end<=14*86400000),last=sessions.filter(s=>s.end).sort((a,b)=>b.end-a.end)[0];
  const days=last?Math.floor((now-last.end)/86400000):30,early=recent.filter(s=>s.early).length,skips=recent.reduce((n,s)=>n+(s.metrics?.skips||0),0);
  const score=Math.max(0,Math.min(100,Math.round((days>7?45:days>3?25:0)+early*12+skips*5+(recent.length===0?25:recent.length===1?12:0))));

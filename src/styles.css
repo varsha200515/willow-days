@@ -29,7 +29,7 @@
 .movement-demo{width:min(340px,100%);margin:14px auto 10px;padding:10px 14px 12px;border-radius:22px;background:linear-gradient(145deg,#f5efdf 0%,#e6eee5 100%);border:1px solid #e2e4d5;box-shadow:0 8px 22px #554b3510;overflow:hidden}
 .movement-demo svg{display:block;width:100%;height:auto;max-height:205px}
 .movement-demo>span{display:block;text-align:center;font-size:12px;font-weight:700;color:#718174;padding:2px 0 0}
-.movement-demo .demo-arm{transform-box:view-box;transform-origin:160px 66px}
+.movement-demo .demo-arm{transform-box:view-box;transform-origin:var(--arm-origin);transform-origin:130px 66px}.movement-demo .demo-arm-right{transform-origin:190px 66px}
 .demo-raise .demo-arm-left{animation:demo-raise-left 2.8s ease-in-out infinite}
 .demo-raise .demo-arm-right{animation:demo-raise-right 2.8s ease-in-out infinite}
 .demo-side .demo-arm-left{animation:demo-side-left 2.8s ease-in-out infinite}
@@ -44,12 +44,12 @@
 .demo-clap .demo-arm-right{animation:demo-clap-right 2s ease-in-out infinite}
 .demo-sway .demo-shirt{transform-box:fill-box;transform-origin:center;animation:demo-sway 2.4s ease-in-out infinite}
 .demo-march .demo-shirt{animation:demo-breathe 1.5s ease-in-out infinite}
-@keyframes demo-raise-left{0%,15%,100%{transform:rotate(0)}45%,75%{transform:rotate(-125deg)}}
-@keyframes demo-raise-right{0%,15%,100%{transform:rotate(0)}45%,75%{transform:rotate(125deg)}}
-@keyframes demo-side-left{0%,15%,100%{transform:rotate(0)}45%,75%{transform:rotate(-75deg)}}
-@keyframes demo-side-right{0%,15%,100%{transform:rotate(0)}45%,75%{transform:rotate(75deg)}}
-@keyframes demo-shoulder-left{0%,15%,100%{transform:rotate(0)}45%,75%{transform:rotate(-35deg)}}
-@keyframes demo-shoulder-right{0%,15%,100%{transform:rotate(0)}45%,75%{transform:rotate(35deg)}}
+@keyframes demo-raise-left{0%,12%,100%{transform:rotate(0)}38%,72%{transform:rotate(-145deg)}}
+@keyframes demo-raise-right{0%,12%,100%{transform:rotate(0)}38%,72%{transform:rotate(145deg)}}
+@keyframes demo-side-left{0%,12%,100%{transform:rotate(0)}40%,72%{transform:rotate(-82deg)}}
+@keyframes demo-side-right{0%,12%,100%{transform:rotate(0)}40%,72%{transform:rotate(82deg)}}
+@keyframes demo-shoulder-left{0%,12%,100%{transform:rotate(0)}40%,72%{transform:rotate(-42deg)}}
+@keyframes demo-shoulder-right{0%,12%,100%{transform:rotate(0)}40%,72%{transform:rotate(42deg)}}
 @keyframes demo-row-left{0%,100%{transform:translate(-9px,0) rotate(-10deg)}50%{transform:translate(8px,5px) rotate(12deg)}}
 @keyframes demo-row-right{0%,100%{transform:translate(9px,0) rotate(10deg)}50%{transform:translate(-8px,5px) rotate(-12deg)}}
 @keyframes demo-wave{0%,20%,100%{transform:rotate(0)}50%,75%{transform:rotate(-115deg)}}

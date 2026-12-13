@@ -60,7 +60,7 @@ export default function CameraTracker({onMove,onFallback,mode='arm'}:{onMove:(s:
          if(left||right)candidate='Arm extended to the side';
         }
         if(mode==='hands-shoulders'&&ok(11)&&ok(12)&&((ok(15)&&dist(lw,ls)<shoulders*.95)||(ok(16)&&dist(rw,rs)<shoulders*.95)))candidate='Hands reached shoulders';
-        if(mode==='clap'&&ok(15)&&ok(16)&&dist(lw,rw)<shoulders*.95&&Math.abs((lw.y+rw.y)/2-(ls.y+rs.y)/2)<shoulders*1.8)candidate='Clap';
+        if(mode==='clap'&&ok(15)&&ok(16)&&dist(lw,rw)<shoulders*1.2&&Math.abs((lw.y+rw.y)/2-(ls.y+rs.y)/2)<shoulders*2.2)candidate='Clap';
         if(mode==='nose'&&ok(0)&&((ok(15)&&dist(lw,nose)<shoulders*.95)||(ok(16)&&dist(rw,nose)<shoulders*.95)))candidate='Touched nose';
         if(mode==='wave'&&ok(15)&&ok(11)&&lw.y<ls.y+shoulders*.65){
          history.push({x:lw.x,t:at});history=history.filter(h=>at-h.t<1500);
@@ -71,10 +71,11 @@ export default function CameraTracker({onMove,onFallback,mode='arm'}:{onMove:(s:
          history.push({x:lean,t:at});history=history.filter(h=>at-h.t<2200);
          if(history.length>=6&&Math.max(...history.map(h=>h.x))-Math.min(...history.map(h=>h.x))>.10)candidate='Swayed gently';
         }
-        if(mode==='march'&&ok(23)&&ok(24)&&ok(25)&&ok(26)){
-         const kneeY=(lk.y+rk.y)/2-(lh.y+rh.y)/2;
-         if(!baselineReady){baselineKnee=(baselineKnee*baselineSamples+kneeY)/(baselineSamples+1);baselineSamples++;if(baselineSamples>=18)baselineReady=true}
-         else if(kneeY<baselineKnee-shoulders*.13)candidate='Lifted a knee';
+        if(mode==='march'&&((ok(23)&&ok(25))||(ok(24)&&ok(26)))){
+         const lifts=[ok(23)&&ok(25)?lh.y-lk.y:null,ok(24)&&ok(26)?rh.y-rk.y:null].filter((v):v is number=>v!==null);
+         const kneeLift=Math.max(...lifts);
+         if(!baselineReady){baselineKnee=(baselineKnee*baselineSamples+kneeLift)/(baselineSamples+1);baselineSamples++;if(baselineSamples>=12)baselineReady=true}
+         else if(kneeLift>baselineKnee+shoulders*.10)candidate='Lifted a knee';
         }
         if(mode==='choice'&&ok(11)&&ok(12)&&ok(23)&&ok(24)){
          const offset=((ls.x+rs.x)-(lh.x+rh.x))/2/shoulders;
@@ -86,8 +87,8 @@ export default function CameraTracker({onMove,onFallback,mode='arm'}:{onMove:(s:
          history.push({x:reach,t:at});history=history.filter(h=>at-h.t<2800);
          if(history.length>=4){
           const avg=history.reduce((sum,h)=>sum+h.x,0)/history.length;
-          if(rowPhase==='out'&&avg>.88){rowPhase='in';}
-          else if(rowPhase==='in'&&avg<.58){rowPhase='out';candidate='Completed rowing stroke';history=[]}
+          if(rowPhase==='out'&&avg>.52){rowPhase='in';}
+          else if(rowPhase==='in'&&avg<.36){rowPhase='out';candidate='Completed rowing stroke';history=[]}
          }
         }
         if(candidate){

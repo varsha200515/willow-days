@@ -1,9 +1,9 @@
 import type {Baseline,Game,Session} from './types';
 export const nextLevel=(level:number,successes:number,misses:number)=>successes>=4?Math.min(10,level+1):misses>=3?Math.max(1,level-1):level;
-export function accuracy(s:Session){const m=s.metrics;if(!m||!m.attempts)return 0;return Math.round(m.correct/m.attempts*100)}
+export function adaptLevel(level:number,session:Session,baseline?:Baseline){const m=session.metrics;if(!m||m.attempts<3)return nextLevel(level,m?.correct||0,m?.misses||0);const current=Math.round(m.correct/m.attempts*100);if(baseline&&current>=baseline.accuracy+10&&m.correct>=3)return Math.min(10,level+1);if(baseline&&(current<=baseline.accuracy-15||m.misses>=3))return Math.max(1,level-1);return nextLevel(level,m.correct,m.misses)}\nexport function accuracy(s:Session){const m=s.metrics;if(!m||!m.attempts)return 0;return Math.round(m.correct/m.attempts*100)}
 export function baselineFor(sessions:Session[],game:Game):Baseline|undefined{
- const rows=sessions.filter(s=>s.games.includes(game)&&!s.early&&s.metrics&&s.metrics.attempts>0).slice(-3);
- if(rows.length<2)return undefined;
+ const rows=sessions.filter(s=>s.games.includes(game)&&!s.early&&s.metrics&&s.metrics.attempts>0).slice(0,3);
+ if(rows.length<3)return undefined;
  const attempts=rows.reduce((n,s)=>n+(s.metrics?.attempts||0),0),correct=rows.reduce((n,s)=>n+(s.metrics?.correct||0),0);
  const times=rows.flatMap(s=>s.metrics?.responseMs||[]),hes=rows.reduce((n,s)=>n+(s.metrics?.hesitations||0),0);
  return {sessions:rows.length,accuracy:attempts?Math.round(correct/attempts*100):0,responseMs:times.length?Math.round(times.reduce((a,b)=>a+b,0)/times.length):0,hesitationRate:attempts?Math.round(hes/attempts*100):0,calibratedAt:new Date().toISOString()};

@@ -33,34 +33,34 @@ export default function CameraTracker({onMove,onFallback,mode='arm'}:{onMove:(s:
    const modelBytes=new Uint8Array(await modelResponse.arrayBuffer());
    if(modelBytes.byteLength<1000000)throw new Error('Movement model download was incomplete ('+modelBytes.byteLength+' bytes). Please retry on a stable connection.');
    setStatus('Starting movement recognition…');
-   try{pose=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetBuffer:modelBytes,delegate:'CPU'},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.45,minPosePresenceConfidence:.45,minTrackingConfidence:.45})}
+   try{pose=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetBuffer:modelBytes,delegate:'CPU'},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.32,minPosePresenceConfidence:.32,minTrackingConfidence:.32})}
    catch(cpuError){console.error('MediaPipe CPU initialisation failed:',cpuError);throw new Error('Pose recognition could not initialise: '+errorText(cpuError))}
    if(!live)return;setStatus('Ready! Keep your upper body and hands in view.');
    const tick=()=>{if(!live)return;const el=video.current;if(el&&el.readyState>=2&&pose){try{const p=pose.detectForVideo(el,performance.now()).landmarks?.[0];if(p){
     const nose=p[0],ls=p[11],rs=p[12],le=p[13],re=p[14],lw=p[15],rw=p[16],lh=p[23],rh=p[24],lk=p[25],rk=p[26];
-    const vis=(q:any)=>q&&((q.visibility??1)>.18),angle=(a:any,b:any,c:any)=>{const x=[a.x-b.x,a.y-b.y],y=[c.x-b.x,c.y-b.y],den=Math.hypot(...x)*Math.hypot(...y);return den?Math.acos(Math.max(-1,Math.min(1,(x[0]*y[0]+x[1]*y[1])/den)))*180/Math.PI:0};
-    let detected='';const cooldown=Date.now()-last>1250;
+    const vis=(q:any)=>q&&((q.visibility??1)>.10),angle=(a:any,b:any,c:any)=>{const x=[a.x-b.x,a.y-b.y],y=[c.x-b.x,c.y-b.y],den=Math.hypot(...x)*Math.hypot(...y);return den?Math.acos(Math.max(-1,Math.min(1,(x[0]*y[0]+x[1]*y[1])/den)))*180/Math.PI:0};
+    let detected='';const cooldown=Date.now()-last>850;
     if(mode==='arm'&&vis(ls)&&vis(rs)&&((vis(lw)&&lw.y<ls.y+.035)||(vis(rw)&&rw.y<rs.y+.035)||(vis(le)&&le.y<ls.y-.02)||(vis(re)&&re.y<rs.y-.02)))detected='Arm raised';
-    if(mode==='clap'&&vis(lw)&&vis(rw)&&Math.abs(lw.x-rw.x)<.22&&Math.abs(lw.y-rw.y)<.26)detected='Clap';
-    if(mode==='nose'&&vis(lw)&&vis(rw)&&vis(nose)&&(Math.hypot(lw.x-nose.x,lw.y-nose.y)<.12||Math.hypot(rw.x-nose.x,rw.y-nose.y)<.12))detected='Touched nose';
-    if(mode==='wave'&&vis(lw)&&vis(ls)&&lw.y<ls.y+.05){history.push({x:lw.x,y:lw.y,t:Date.now()});history=history.filter(h=>Date.now()-h.t<1300);if(history.length>4&&Math.max(...history.map(h=>h.x))-Math.min(...history.map(h=>h.x))>.085)detected='Waved hello'}
-    if(mode==='sway'&&vis(ls)&&vis(rs)){history.push({x:(ls.x+rs.x)/2,y:(ls.y+rs.y)/2,t:Date.now()});history=history.filter(h=>Date.now()-h.t<1800);if(history.length>5&&Math.max(...history.map(h=>h.x))-Math.min(...history.map(h=>h.x))>.055)detected='Swayed gently'}
-    if(mode==='march'&&vis(lh)&&vis(rh)&&vis(lk)&&vis(rk)&&(lk.y<lh.y-.015||rk.y<rh.y-.015))detected='Lifted a knee';
-    if(mode==='pose-up'&&vis(lw)&&vis(rw)&&vis(ls)&&vis(rs)&&vis(le)&&vis(re)&&vis(lh)&&vis(rh)&&(lw.y<ls.y+.025||le.y<ls.y+.025)&&(rw.y<rs.y+.025||re.y<rs.y+.025))detected='Both arms raised';
-    if(mode==='pose-left'&&vis(lw)&&vis(ls)&&vis(le)&&vis(lh)&&vis(rw)&&vis(rs)&&vis(re)&&vis(rh)){const leftOut=Math.abs(lw.y-ls.y)<.58&&Math.abs(lw.x-ls.x)>.085;const rightOut=Math.abs(rw.y-rs.y)<.58&&Math.abs(rw.x-rs.x)>.085;if(leftOut||rightOut)detected='Arm extended to the side'}
-    if(mode==='hands-shoulders'&&vis(lw)&&vis(rw)&&vis(ls)&&vis(rs)&&Math.hypot(lw.x-ls.x,lw.y-ls.y)<.43&&Math.hypot(rw.x-rs.x,rw.y-rs.y)<.43)detected='Hands reached shoulders';
-    if(mode==='choice'&&vis(nose)&&vis(lh)&&vis(rh)){
+    if(mode==='clap'&&vis(lw)&&vis(rw)&&Math.abs(lw.x-rw.x)<.28&&Math.abs(lw.y-rw.y)<.32)detected='Clap';
+    if(mode==='nose'&&vis(lw)&&vis(rw)&&vis(nose)&&(Math.hypot(lw.x-nose.x,lw.y-nose.y)<.17||Math.hypot(rw.x-nose.x,rw.y-nose.y)<.17))detected='Touched nose';
+    if(mode==='wave'&&vis(lw)&&vis(ls)&&lw.y<ls.y+.05){history.push({x:lw.x,y:lw.y,t:Date.now()});history=history.filter(h=>Date.now()-h.t<1300);if(history.length>4&&Math.max(...history.map(h=>h.x))-Math.min(...history.map(h=>h.x))>.055)detected='Waved hello'}
+    if(mode==='sway'&&vis(ls)&&vis(rs)){history.push({x:(ls.x+rs.x)/2,y:(ls.y+rs.y)/2,t:Date.now()});history=history.filter(h=>Date.now()-h.t<1800);if(history.length>5&&Math.max(...history.map(h=>h.x))-Math.min(...history.map(h=>h.x))>.035)detected='Swayed gently'}
+    if(mode==='march'&&vis(lh)&&vis(rh)&&vis(lk)&&vis(rk)&&(lk.y<lh.y+.015||rk.y<rh.y+.015))detected='Lifted a knee';
+    if(mode==='pose-up'&&vis(lw)&&vis(rw)&&vis(ls)&&vis(rs)&&vis(le)&&vis(re)&&vis(lh)&&vis(rh)&&(lw.y<ls.y+.06||le.y<ls.y+.04)&&(rw.y<rs.y+.06||re.y<rs.y+.04))detected='Both arms raised';
+    if(mode==='pose-left'&&vis(lw)&&vis(ls)&&vis(le)&&vis(lh)&&vis(rw)&&vis(rs)&&vis(re)&&vis(rh)){const leftOut=Math.abs(lw.y-ls.y)<.68&&Math.abs(lw.x-ls.x)>.055;const rightOut=Math.abs(rw.y-rs.y)<.68&&Math.abs(rw.x-rs.x)>.055;if(leftOut||rightOut)detected='Arm extended to the side'}
+    if(mode==='hands-shoulders'&&vis(lw)&&vis(rw)&&vis(ls)&&vis(rs)&&Math.hypot(lw.x-ls.x,lw.y-ls.y)<.52&&Math.hypot(rw.x-rs.x,rw.y-rs.y)<.52)detected='Hands reached shoulders';
+    if(mode==='choice'&&vis(ls)&&vis(rs)&&vis(lh)&&vis(rh)){
       const hipCenter=(lh.x+rh.x)/2;
       const shoulderCenter=(ls.x+rs.x)/2;const offset=shoulderCenter-hipCenter;
-      if(!choiceReady){choiceBaseline=(choiceBaseline*choiceSamples+offset)/(choiceSamples+1);choiceSamples++;if(choiceSamples>=16)choiceReady=true}
+      if(!choiceReady){choiceBaseline=(choiceBaseline*choiceSamples+offset)/(choiceSamples+1);choiceSamples++;if(choiceSamples>=12)choiceReady=true}
       else{
        const delta=offset-choiceBaseline;
-       if(!choiceArmed&&Math.abs(delta)<.022)choiceArmed=true;
-       const side=delta>.035?'Leaned left':delta<-.035?'Leaned right':'';
-       if(side){if(choiceCandidate!==side){choiceCandidate=side;choiceCandidateAt=Date.now()}else if(Date.now()-choiceCandidateAt>180&&choiceArmed){detected=side;choiceArmed=false;choiceCandidate=''}}else{choiceCandidate='';choiceCandidateAt=0}
+       if(!choiceArmed&&Math.abs(delta)<.018)choiceArmed=true;
+       const side=delta>.025?'Leaned left':delta<-.025?'Leaned right':'';
+       if(side){if(choiceCandidate!==side){choiceCandidate=side;choiceCandidateAt=Date.now()}else if(Date.now()-choiceCandidateAt>120&&choiceArmed){detected=side;choiceArmed=false;choiceCandidate=''}}else{choiceCandidate='';choiceCandidateAt=0}
       }
     }
-    if(mode==='row'&&vis(lw)&&vis(rw)&&vis(ls)&&vis(rs)){const forward=(Math.hypot(lw.x-ls.x,lw.y-ls.y)+Math.hypot(rw.x-rs.x,rw.y-rs.y))/2;history.push({x:forward,y:(lw.y+rw.y)/2,t:Date.now()});history=history.filter(h=>Date.now()-h.t<3200);if(history.length>=5){const a=history[0].x,b=history[history.length-1].x,span=Math.max(...history.map(h=>h.x))-Math.min(...history.map(h=>h.x));if(span>.045&&Math.abs(b-a)>.025){const direction=b>a?'forward':'back';if(rowPhase==='forward'&&direction==='back'){rowPhase='forward';detected='Completed rowing stroke';history=[]}else if(rowPhase==='forward'&&direction==='forward')rowPhase='back';else if(rowPhase==='back'&&direction==='back')rowPhase='forward'}}}
+    if(mode==='row'&&vis(lw)&&vis(rw)&&vis(ls)&&vis(rs)){const forward=(Math.hypot(lw.x-ls.x,lw.y-ls.y)+Math.hypot(rw.x-rs.x,rw.y-rs.y))/2;history.push({x:forward,y:(lw.y+rw.y)/2,t:Date.now()});history=history.filter(h=>Date.now()-h.t<3200);if(history.length>=5){const a=history[0].x,b=history[history.length-1].x,span=Math.max(...history.map(h=>h.x))-Math.min(...history.map(h=>h.x));if(span>.035&&Math.abs(b-a)>.018){const direction=b>a?'forward':'back';if(rowPhase==='forward'&&direction==='back'){rowPhase='forward';detected='Completed rowing stroke';history=[]}else if(rowPhase==='forward'&&direction==='forward')rowPhase='back';else if(rowPhase==='back'&&direction==='back')rowPhase='forward'}}}
     if(detected&&cooldown){last=Date.now();if(mode!=='row')history=[];moveRef.current(detected)}
    }}catch(e){console.error('Pose frame processing failed:',e);if(live){setStatus('Movement tracking stopped: '+errorText(e));fallbackRef.current(errorText(e));live=false;return}}}raf=requestAnimationFrame(tick)};tick();
   }catch(e){console.error('Willow Days camera setup failed:',e);if(live){setCameraReady(Boolean(stream));const detail=errorText(e);setStatus(stream?'Camera connected, but movement tracking failed: '+detail:detail);fallbackRef.current(detail)}}

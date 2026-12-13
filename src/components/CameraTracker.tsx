@@ -1,7 +1,8 @@
 import{useCallback,useEffect,useRef,useState}from'react';
 import{FilesetResolver,PoseLandmarker}from'@mediapipe/tasks-vision';
 type Mode='arm'|'clap'|'sway'|'march'|'wave'|'nose'|'pose-up'|'pose-left'|'hands-shoulders'|'row';
-const WASM_CDNS=['https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22/wasm/','https://unpkg.com/@mediapipe/tasks-vision@0.10.22/wasm/'];
+const WASM_CDNS=['https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22/wasm','https://unpkg.com/@mediapipe/tasks-vision@0.10.22/wasm'];
+const errorText=(value:unknown)=>{if(value instanceof Error&&value.message)return value.message;if(value&&typeof value==='object'){const v=value as {message?:unknown;name?:unknown;stack?:unknown};if(typeof v.message==='string'&&v.message.trim())return (typeof v.name==='string'?v.name+': ':'')+v.message;if(typeof v.name==='string')return v.name}try{return String(value)}catch{return 'Unknown MediaPipe error'}};
 const MODEL='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
 export default function CameraTracker({onMove,onFallback,mode='arm'}:{onMove:(s:string)=>void;onFallback:(detail?:string)=>void;mode?:Mode}){
  const video=useRef<HTMLVideoElement>(null),moveRef=useRef(onMove),fallbackRef=useRef(onFallback),retryRef=useRef<()=>void>(()=>{});
@@ -27,7 +28,7 @@ export default function CameraTracker({onMove,onFallback,mode='arm'}:{onMove:(s:
    for(const cdn of WASM_CDNS){try{vision=await FilesetResolver.forVisionTasks(cdn);break}catch(e){console.warn('MediaPipe WASM CDN failed:',cdn,e)}}
    if(!vision)throw new Error('Camera is on, but the movement-recognition files could not load. Check your internet connection or content blocker and retry.');
    try{pose=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:MODEL,delegate:'GPU'},runningMode:'VIDEO',numPoses:1})}
-   catch(gpuError){console.warn('GPU delegate unavailable; retrying CPU:',gpuError);pose=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:MODEL,delegate:'CPU'},runningMode:'VIDEO',numPoses:1})}
+   catch(gpuError){console.warn('GPU delegate unavailable; retrying CPU:',gpuError);try{pose=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:MODEL,delegate:'CPU'},runningMode:'VIDEO',numPoses:1})}catch(cpuError){throw new Error('MediaPipe could not initialise on GPU or CPU. '+errorText(cpuError))}}
    if(!live)return;setStatus('Ready! Keep your upper body and hands in view.');
    const tick=()=>{if(!live)return;const el=video.current;if(el&&el.readyState>=2&&pose){try{const p=pose.detectForVideo(el,performance.now()).landmarks?.[0];if(p){
     const nose=p[0],ls=p[11],rs=p[12],le=p[13],re=p[14],lw=p[15],rw=p[16],lh=p[23],rh=p[24],lk=p[25],rk=p[26];
@@ -44,8 +45,8 @@ export default function CameraTracker({onMove,onFallback,mode='arm'}:{onMove:(s:
     if(mode==='hands-shoulders'&&vis(lw)&&vis(rw)&&vis(ls)&&vis(rs)&&Math.hypot(lw.x-ls.x,lw.y-ls.y)<.22&&Math.hypot(rw.x-rs.x,rw.y-rs.y)<.22)detected='Hands reached shoulders';
     if(mode==='row'&&vis(lw)&&vis(rw)&&vis(ls)&&vis(rs)){const forward=(Math.abs(lw.x-ls.x)+Math.abs(rw.x-rs.x))/2;history.push({x:forward,y:(lw.y+rw.y)/2,t:Date.now()});history=history.filter(h=>Date.now()-h.t<2600);if(history.length>=6){const a=history[0].x,b=history[history.length-1].x,span=Math.max(...history.map(h=>h.x))-Math.min(...history.map(h=>h.x));if(span>.09&&Math.abs(b-a)>.055){const direction=b>a?'forward':'back';if(rowPhase==='forward'&&direction==='back'){rowPhase='forward';detected='Completed rowing stroke';history=[]}else if(rowPhase==='forward'&&direction==='forward')rowPhase='back';else if(rowPhase==='back'&&direction==='back')rowPhase='forward'}}}
     if(detected&&cooldown){last=Date.now();if(mode!=='row')history=[];moveRef.current(detected)}
-   }}catch(e){console.warn('Pose frame skipped:',e)}}raf=requestAnimationFrame(tick)};tick();
-  }catch(e){console.error('Willow Days camera setup failed:',e);if(live){setCameraReady(Boolean(stream));const detail=e instanceof Error?e.message:'An unknown camera or movement-tracking error occurred.';setStatus(stream?'Camera connected, but movement tracking failed: '+detail:detail);fallbackRef.current(detail)}}
+   }}catch(e){console.error('Pose frame processing failed:',e);if(live){setStatus('Movement tracking stopped: '+errorText(e));fallbackRef.current(errorText(e));live=false;return}}}raf=requestAnimationFrame(tick)};tick();
+  }catch(e){console.error('Willow Days camera setup failed:',e);if(live){setCameraReady(Boolean(stream));const detail=errorText(e);setStatus(stream?'Camera connected, but movement tracking failed: '+detail:detail);fallbackRef.current(detail)}}
  }
  start();return()=>{live=false;stop()};
  },[mode,attempt]);

@@ -1,8 +1,8 @@
 import{useCallback,useEffect,useRef,useState}from'react';
 import{FilesetResolver,PoseLandmarker}from'@mediapipe/tasks-vision';
 type Mode='arm'|'clap'|'sway'|'march'|'wave'|'nose'|'pose-up'|'pose-left'|'hands-shoulders'|'row';
-const WASM_CDNS=['https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35/wasm/','https://unpkg.com/@mediapipe/tasks-vision@0.10.35/wasm/'];
-const errorText=(value:unknown)=>{if(value instanceof Error){const name=value.name&&value.name!=='Error'?value.name+': ':'';return name+(value.message||'No error message was supplied')}if(typeof value==='string'&&value.trim())return value;if(value&&typeof value==='object'){const v=value as {message?:unknown;name?:unknown;code?:unknown};const parts=[typeof v.name==='string'?v.name:'',typeof v.code==='string'||typeof v.code==='number'?'code '+v.code:'',typeof v.message==='string'?v.message:''].filter(Boolean);if(parts.length)return parts.join(': ')}return 'The browser or MediaPipe returned an error without details. Check the browser console for the underlying network or model-loading error.'};
+const WASM_CDNS=['https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35/wasm','https://unpkg.com/@mediapipe/tasks-vision@0.10.35/wasm'];
+const errorText=(value:unknown)=>{if(value instanceof Error){const name=value.name&&value.name!=='Error'?value.name+': ':'';return name+(value.message||'No error message was supplied')+(value.cause?' | cause: '+String(value.cause):'')}if(typeof value==='string'&&value.trim())return value;if(value&&typeof value==='object'){try{const v=value as {message?:unknown;name?:unknown;code?:unknown;stack?:unknown};const parts=[typeof v.name==='string'?v.name:'',typeof v.code==='string'||typeof v.code==='number'?'code '+v.code:'',typeof v.message==='string'?v.message:'',typeof v.stack==='string'?v.stack.split('\\n')[0]:''].filter(Boolean);return parts.join(': ')||JSON.stringify(value)}catch{return String(value)}}return String(value??'Unknown MediaPipe error')};
 const MODEL='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
 export default function CameraTracker({onMove,onFallback,mode='arm'}:{onMove:(s:string)=>void;onFallback:(detail?:string)=>void;mode?:Mode}){
  const video=useRef<HTMLVideoElement>(null),moveRef=useRef(onMove),fallbackRef=useRef(onFallback),retryRef=useRef<()=>void>(()=>{});
@@ -27,8 +27,14 @@ export default function CameraTracker({onMove,onFallback,mode='arm'}:{onMove:(s:
    let vision:any;
    for(const cdn of WASM_CDNS){try{vision=await FilesetResolver.forVisionTasks(cdn);break}catch(e){console.warn('MediaPipe WASM CDN failed:',cdn,e)}}
    if(!vision)throw new Error('Camera is on, but the movement-recognition files could not load. Check your internet connection or content blocker and retry.');
-   try{pose=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:MODEL,delegate:'GPU'},runningMode:'VIDEO',numPoses:1})}
-   catch(gpuError){console.warn('GPU delegate unavailable; retrying CPU:',gpuError);try{pose=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:MODEL,delegate:'CPU'},runningMode:'VIDEO',numPoses:1})}catch(cpuError){throw new Error('MediaPipe model setup failed. GPU: '+errorText(gpuError)+' | CPU: '+errorText(cpuError))}}
+   setStatus('Downloading the movement model…');
+   const modelResponse=await fetch(MODEL,{mode:'cors',cache:'force-cache'});
+   if(!modelResponse.ok)throw new Error('Movement model download failed (HTTP '+modelResponse.status+'). Check your internet connection or allow storage.googleapis.com.');
+   const modelBytes=new Uint8Array(await modelResponse.arrayBuffer());
+   if(modelBytes.byteLength<1000000)throw new Error('Movement model download was incomplete ('+modelBytes.byteLength+' bytes). Please retry on a stable connection.');
+   setStatus('Starting movement recognition…');
+   try{pose=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetBuffer:modelBytes,delegate:'CPU'},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.45,minPosePresenceConfidence:.45,minTrackingConfidence:.45})}
+   catch(cpuError){console.error('MediaPipe CPU initialisation failed:',cpuError);throw new Error('Pose recognition could not initialise: '+errorText(cpuError))}
    if(!live)return;setStatus('Ready! Keep your upper body and hands in view.');
    const tick=()=>{if(!live)return;const el=video.current;if(el&&el.readyState>=2&&pose){try{const p=pose.detectForVideo(el,performance.now()).landmarks?.[0];if(p){
     const nose=p[0],ls=p[11],rs=p[12],le=p[13],re=p[14],lw=p[15],rw=p[16],lh=p[23],rh=p[24],lk=p[25],rk=p[26];

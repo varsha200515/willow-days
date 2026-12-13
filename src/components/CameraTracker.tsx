@@ -1,8 +1,8 @@
 import{useCallback,useEffect,useRef,useState}from'react';
 import{FilesetResolver,PoseLandmarker}from'@mediapipe/tasks-vision';
 type Mode='arm'|'clap'|'sway'|'march'|'wave'|'nose'|'pose-up'|'pose-left'|'hands-shoulders'|'row';
-const WASM_CDNS=['https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22/wasm','https://unpkg.com/@mediapipe/tasks-vision@0.10.22/wasm'];
-const errorText=(value:unknown)=>{if(value instanceof Error&&value.message)return value.message;if(value&&typeof value==='object'){const v=value as {message?:unknown;name?:unknown;stack?:unknown};if(typeof v.message==='string'&&v.message.trim())return (typeof v.name==='string'?v.name+': ':'')+v.message;if(typeof v.name==='string')return v.name}try{return String(value)}catch{return 'Unknown MediaPipe error'}};
+const WASM_CDNS=['https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22/wasm/','https://unpkg.com/@mediapipe/tasks-vision@0.10.22/wasm/'];
+const errorText=(value:unknown)=>{if(value instanceof Error){const name=value.name&&value.name!=='Error'?value.name+': ':'';return name+(value.message||'No error message was supplied')}if(typeof value==='string'&&value.trim())return value;if(value&&typeof value==='object'){const v=value as {message?:unknown;name?:unknown;code?:unknown};const parts=[typeof v.name==='string'?v.name:'',typeof v.code==='string'||typeof v.code==='number'?'code '+v.code:'',typeof v.message==='string'?v.message:''].filter(Boolean);if(parts.length)return parts.join(': ')}return 'The browser or MediaPipe returned an error without details. Check the browser console for the underlying network or model-loading error.'};
 const MODEL='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
 export default function CameraTracker({onMove,onFallback,mode='arm'}:{onMove:(s:string)=>void;onFallback:(detail?:string)=>void;mode?:Mode}){
  const video=useRef<HTMLVideoElement>(null),moveRef=useRef(onMove),fallbackRef=useRef(onFallback),retryRef=useRef<()=>void>(()=>{});
